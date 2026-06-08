@@ -1,0 +1,155 @@
+# CLAUDE.md — {{PROJECT_NAME}}
+
+This file is read by Claude Code at the start of every session. Keep
+it short (≈ 150 lines is the working limit; longer files burn context
+before work begins). When Claude makes a mistake and you correct it,
+add a rule here so it does not repeat. Treat this file as
+institutional memory.
+
+This project follows the three-agent workflow defined in
+`WORKFLOW.md` (or `claude-workflow-kit/WORKFLOW.md` if not yet
+internalized). The workflow expects this CLAUDE.md to provide the
+project-specific context the agents need.
+
+---
+
+## 1. Engineering mindset (non-negotiable)
+
+Apply the `critical-software-engineering` skill at
+`.claude/skills/critical-software-engineering/SKILL.md`.
+
+Summary:
+- Think before coding. State assumptions.
+- Simplicity first. No abstractions for single-use code.
+- Surgical changes. Touch only what you must.
+- Goal-driven execution. Tests before/after.
+- Honesty over helpfulness.
+
+---
+
+## 2. Repository map
+
+```
+{{PROJECT_NAME}}/
+├── {{TOP_LEVEL_DIR_1}}/        # {{WHAT_LIVES_HERE}}
+├── {{TOP_LEVEL_DIR_2}}/        # {{WHAT_LIVES_HERE}}
+├── .claude/                    # workflow + skills
+└── CLAUDE.md                   # this file
+```
+
+{{ADD_BRIEF_NOTES_ABOUT_ARCHITECTURE_E_G_PORTS_SERVICES_SUBMODULES}}
+
+---
+
+## 3. Stack and conventions
+
+- **Language:** {{e.g. TypeScript strict / Go / Python 3.11}}
+- **Frontend:** {{e.g. React + Vite / Svelte / none}}
+- **Package manager:** {{pnpm / npm / cargo / pip — be specific}}
+- **Testing:** {{vitest / jest / pytest / playwright}}
+- **Linting:** {{eslint / ruff / clippy}}
+- **{{Any project-specific convention, e.g. mandatory file header}}**
+
+---
+
+## 4. How to work in this repo
+
+### 4.1 Before touching code
+1. `grep`/read the files you will change. Do not edit blind.
+2. Identify the test file (if any) next to the source file. If
+   none, propose one.
+3. Check the related task documents under `.claude/workflow/tasks/`
+   for context on recent decisions affecting the area.
+
+### 4.2 Verifying changes
+- Type check: `{{TYPECHECK_COMMAND}}`
+- Lint: `{{LINT_COMMAND}}`
+- Tests: `{{TEST_COMMAND}}`
+- {{ANY_OTHER_VERIFICATION_COMMAND}}
+- Dev server: `{{DEV_SERVER_COMMAND}}`
+
+### 4.3 Pull request hygiene
+- One concern per PR. If you find an unrelated bug, file it
+  separately as a sibling task (e.g. T7b after T7).
+- Diff should be reviewable in under 10 minutes. If larger, split.
+- Commit messages: imperative, scoped (`feature-name: …`).
+
+### 4.4 {{SUBMODULE_WORKFLOW_IF_APPLICABLE}}
+
+{{IF_USING_GIT_SUBMODULES_DOCUMENT_THE_TWO_STEP_COMMIT_HERE}}
+
+---
+
+## 5. Three-agent workflow
+
+This project uses the three-agent workflow defined in `WORKFLOW.md`.
+
+Workflow documents live at:
+```
+.claude/workflow/tasks/<TASK_SLUG>/
+├── 01-audit.md         (developer, session 1)
+├── 02-plan.md          (developer, session 2A)
+├── 03-diff.patch       (developer, session 2B)
+└── 04-review.md        (adversarial reviewer, session 3)
+```
+
+Create the folder with `./.claude/workflow/init-task.sh <TASK_SLUG>`.
+
+When generating prompts, always specify the path from the monorepo
+root. Agents working inside a submodule will otherwise write
+documents in the wrong place.
+
+The `adversarial-reviewer` skill is at
+`.claude/skills/adversarial-reviewer/SKILL.md`. Activate it for any
+review session.
+
+---
+
+## 6. Known traps in this codebase
+
+Document gotchas here as you discover them. Group by area when this
+list grows beyond ~5 items.
+
+### 6.1 {{AREA_1}}
+
+- {{TRAP_DESCRIPTION_AND_HOW_TO_AVOID_IT}}
+
+### 6.2 {{AREA_2}}
+
+- {{TRAP_DESCRIPTION_AND_HOW_TO_AVOID_IT}}
+
+### 6.3 Tests
+
+- For behavioral bugs (scroll, drag, hover, keyboard), tests must
+  exercise real input (`page.mouse.wheel(...)`, pointer drag) AND
+  assert observable state change. Structural assertions
+  (`scrollHeight > clientHeight`, `count === 1`) prove existence,
+  not behavior.
+
+- For persistence tests, use `page.reload()` (or equivalent forced
+  storage round-trip). In-app navigation does not prove the value
+  survives a real browser reload.
+
+- Tests for keyboard shortcuts must cover BOTH `Control+X` and
+  `Meta+X` paths.
+
+### 6.4 JavaScript gotchas
+
+- Empty arrays are truthy. `if (arr)` on an empty array enters the
+  branch. For "has elements" guards, use `arr?.length` or
+  `arr.length > 0`.
+
+- Optional fields and migration: when adding `field?: ...`, the
+  render must treat `undefined` as the default case. Write
+  conditions as `mode === "source" ? source : preview` (so
+  undefined → preview), not the inverse.
+
+- Never silently migrate documents at load time.
+
+---
+
+## 7. When you are unsure
+
+Ask. A clarifying question costs one round-trip; a wrong assumption
+costs an hour of rework. The user prefers a short question over a
+long wrong answer.
